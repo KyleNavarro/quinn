@@ -1,0 +1,186 @@
+/* ==========================================================================
+   Pia Quinn — clon de la plantilla Quinn (Squarespace) en HTML/CSS/JS puro.
+   Cada bloque guarda su área exacta de la cuadrícula en escritorio (--d) y en
+   móvil (--m), medida del demo original a 1440px y 390px.
+   ========================================================================== */
+
+:root {
+  --accent: #ff340a;      /* hsl(10.3 100% 52%) */
+  --paper: #f2f2f2;       /* darkAccent: secciones "white-bold" */
+  --paper-2: #e4e4e4;     /* lightAccent: secciones "light-bold" */
+  --white: #fdfdfd;
+
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --serif: "Instrument Serif", "Times New Roman", serif;
+  --extended: "Archivo", "Helvetica Neue", Arial, sans-serif;
+
+  /* Escala fluida de Squarespace: (valor - 1) * unidad + 1rem */
+  --u: min(1.2vw, 21.6px);
+  --fs-normal: calc(1.8 * var(--u) + 1rem);   /* 2.8 */
+  --fs-h2: calc(1.5 * var(--u) + 1rem);       /* 2.5 */
+  --fs-large: calc(0.6 * var(--u) + 1rem);    /* 1.6 */
+  --fs-code: calc(3.4 * var(--u) + 1rem);     /* 4.4 */
+  --fs-logo: calc(0.2 * var(--u) + 1rem);     /* 1.2 */
+  --fs-hero: 23.333vw;                        /* "PORTFOLIO" ajustado al ancho */
+
+  /* Cuadrícula fluid engine: 24 columnas + 2 de margen, separación 11px */
+  --gap: 11px;
+  --cols: 24;
+  --gutter: calc(2vw - var(--gap));
+  --row: calc((100vw - 4vw) * 0.0215);
+  --hdr: 79px;
+
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --u: calc(min(100vh, 900px) * 0.012);
+    --fs-logo: calc(1 * var(--u) + 1rem);
+    --fs-hero: 21.333vw;
+    --cols: 8;
+    --gutter: calc(6vw - var(--gap));
+    --row: 24px;
+    --hdr: 84px;
+  }
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; -webkit-text-size-adjust: 100%; scroll-padding-top: var(--hdr); scrollbar-color: var(--accent) var(--paper); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--accent);
+  font-family: var(--sans);
+  font-size: var(--fs-normal);
+  line-height: 1.2;
+  letter-spacing: calc(var(--fs-normal) * -0.01);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+::selection { background: var(--accent); color: var(--paper); }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.skip-link {
+  position: absolute; left: 2vw; top: -80px; z-index: 100;
+  padding: 17px 28px; background: var(--accent); color: var(--white);
+  font-family: var(--serif); font-size: 15px; letter-spacing: 0.02em;
+}
+.skip-link:focus { top: 12px; }
+
+/* ---------- Encabezado fijo ---------- */
+.hdr {
+  position: fixed; inset: 0 0 auto; z-index: 50;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  height: var(--hdr);
+  padding: 27px 2vw 0;
+  background: var(--paper);
+}
+.logo {
+  font-family: var(--extended); font-stretch: 112%; font-weight: 700;
+  font-size: var(--fs-logo); line-height: 1.4; letter-spacing: 0.03em;
+  text-decoration: none; white-space: nowrap;
+}
+.nav { display: flex; gap: 20px; margin-top: 1px; }
+.nav a {
+  padding: 0.1em 0;
+  font-size: var(--fs-large); line-height: 1.2;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em;
+  text-decoration-color: transparent;
+  transition: text-decoration-color 200ms var(--ease);
+}
+.nav a[aria-current="page"] { text-decoration-color: currentColor; }
+@media (hover: hover) and (pointer: fine) { .nav a:hover { text-decoration-color: currentColor; } }
+.burger, .menu__close { display: none; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; }
+
+/* Menú móvil */
+.menu {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; flex-direction: column;
+  background: var(--white); color: var(--accent);
+  opacity: 0; visibility: hidden;
+  transition: opacity 300ms var(--ease), visibility 0s linear 300ms;
+}
+.menu.is-open { opacity: 1; visibility: visible; transition: opacity 300ms var(--ease); }
+.menu__top { display: flex; justify-content: space-between; align-items: center; height: var(--hdr); padding: 0 6vw; }
+.menu nav { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+.menu nav a { font-size: calc(1.693 * var(--u) + 1rem); line-height: 1; text-decoration: none; }
+.menu nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+
+/* ---------- Secciones y cuadrícula ---------- */
+.sec { padding: calc(var(--pt) * 1vmax) 0 calc(var(--pb) * 1vmax); }
+.sec--first { padding-top: calc(var(--hdr) + var(--pt) * 1vmax); }
+.theme-white { background: var(--paper); }
+.theme-light { background: var(--paper-2); }
+
+.fe {
+  display: grid;
+  grid-template-columns: minmax(var(--gutter), 1fr) repeat(var(--cols), minmax(0, calc((1800px - 23 * var(--gap)) / 24))) minmax(var(--gutter), 1fr);
+  grid-template-rows: repeat(var(--rd), minmax(var(--row), auto));
+  gap: var(--gap);
+}
+@media (max-width: 767px) { .fe { grid-template-rows: repeat(var(--rm), minmax(var(--row), auto)); } }
+
+.b { position: relative; min-width: 0; grid-area: var(--d); z-index: var(--zd); align-self: var(--vd); }
+@media (max-width: 767px) {
+  .b { grid-area: var(--m); z-index: var(--zm); align-self: var(--vm); }
+  .b--desktop { display: none; }
+}
+
+/* Imágenes: llenan su área, recortadas desde su punto focal */
+.b-img { align-self: stretch; }
+.media { position: absolute; inset: 0; display: block; overflow: hidden; }
+.media img { width: 100%; height: 100%; object-fit: cover; }
+a.media img { transition: transform 900ms var(--ease); }
+@media (hover: hover) and (pointer: fine) { a.media:hover img { transform: scale(1.03); } }
+
+/* ---------- Texto ---------- */
+.bc > * { margin: 0; }
+.bc > * + * { margin-top: 1rem; }
+.bc h1 {
+  font-family: var(--serif); font-weight: 400;
+  font-size: var(--fs-hero); line-height: 1; letter-spacing: 0;
+  white-space: nowrap;
+}
+.bc h2 {
+  font-family: var(--serif); font-weight: 400;
+  font-size: var(--fs-h2); line-height: 1.316; letter-spacing: 0;
+}
+.bc p { font-size: var(--fs-normal); line-height: 1.2; }
+.bc p.sqsrte-large { font-size: var(--fs-large); }
+.bc p.sqsrte-small { font-size: 1rem; }
+.bc pre { font: inherit; white-space: pre-wrap; overflow-wrap: break-word; }
+.bc code {
+  display: block;
+  font-family: var(--sans); font-weight: 700; text-transform: uppercase;
+  font-size: var(--fs-code); line-height: calc(var(--fs-normal) * 1.2);
+  white-space: inherit;
+}
+.bc a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; transition: opacity 200ms var(--ease); }
+@media (hover: hover) and (pointer: fine) { .bc a:hover { opacity: 0.7; } }
+
+/* ---------- Animaciones de entrada (como "slide" y "fade" de Squarespace) ---------- */
+.js .pre-slide { opacity: 0; transform: translateY(30%); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+.js .pre-fade { opacity: 0; transition: opacity 0.9s var(--ease); }
+.js .pre-slide.is-in, .js .pre-fade.is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation: none !important; }
+  .js .pre-slide, .js .pre-fade { opacity: 1; transform: none; }
+}
+
+/* ---------- Móvil ---------- */
+@media (max-width: 767px) {
+  .hdr { align-items: center; padding: 0 6vw; }
+  .hdr .logo, .menu .logo { font-family: var(--serif); font-stretch: normal; font-weight: 400; letter-spacing: 0; line-height: 1.25; }
+  .nav { display: none; }
+  .burger { display: flex; flex-direction: column; justify-content: center; gap: 10px; width: 47px; height: 37px; align-items: flex-end; }
+  .burger span { display: block; width: 35px; height: 1px; background: currentColor; }
+  .menu__close { display: flex; align-items: center; justify-content: center; width: 47px; height: 37px; }
+  .menu__close span { position: relative; display: block; width: 30px; height: 1px; }
+  .menu__close span::before, .menu__close span::after { content: ""; position: absolute; inset: 0; background: currentColor; }
+  .menu__close span::before { transform: rotate(45deg); }
+  .menu__close span::after { transform: rotate(-45deg); }
+}
